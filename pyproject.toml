@@ -1,0 +1,20 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "walmart-planning"
+version = "0.1.0"
+description = "Reproducible retail forecasting and planning portfolio project"
+requires-python = ">=3.11"
+dependencies = ["numpy>=1.26,<3", "pandas>=2.1,<3", "streamlit>=1.37,<2", "plotly>=5.20,<7", "scikit-learn>=1.4,<2", "threadpoolctl>=3,<4", "joblib>=1.3,<2", "pyarrow>=16"]
+
+[project.optional-dependencies]
+dev = ["pytest>=7.4,<10"]
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.pytest.ini_options]
+pythonpath = ["src"]
+testpaths = ["tests"]

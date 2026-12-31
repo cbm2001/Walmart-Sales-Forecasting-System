@@ -50,6 +50,8 @@ def load_planner(folder,modified):
 
 folder=ROOT/"artifacts/planner"
 if not (folder/"metadata.json").exists():
+    folder=ROOT/"data/planner"
+if not (folder/"metadata.json").exists():
     st.info("The department demo is not prepared yet. Setup instructions are in README.md.")
     st.stop()
 catalog,history,future,buffers,metadata=load_planner(str(folder),(folder/"metadata.json").stat().st_mtime_ns)

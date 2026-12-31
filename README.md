@@ -13,7 +13,7 @@ This README is the single project document: setup, methodology, all measured res
 - Frozen final evaluation: 25 April-22 May 2016. Ridge's primary score is 0.8375 versus 0.8413 for the average baseline; this is a small sample-specific improvement, not evidence of broad superiority.
 - Separate saved serving model: refitted through 22 May 2016, forecasting 23 May-19 June 2016.
 - Employee-facing department planner, local JSON forecast API, tests, pinned direct dependencies and CI configuration are included. The main app uses one store, category and item selection; research metrics remain in this README.
-- Public hosting and a remote GitHub repository are not configured. No site or repository has been published.
+- Source code is published at [cbm2001/walmart-planning](https://github.com/cbm2001/walmart-planning). A compact display-data bundle is included for deployment; a live URL will be added after hosting is verified.
 
 These are historical as-of forecasts, not live 2026 Walmart predictions. M5 observed sales do not reveal unconstrained demand, actual inventory, procurement costs or profit margins.
 
@@ -37,7 +37,7 @@ python -m streamlit run app.py
 
 The app opens **Department desk**: choose a store and category, review the item sales outlook, then enter stock counts for a draft plan. Item labels are readable but anonymized. There is no live inventory feed; stock counts start blank. Model comparisons, metrics and scenario research are documented below instead of appearing in the employee's main workflow.
 
-After the model finalizer, run `python scripts/prepare_planner.py` to build the compact views needed by the new interface. A fresh clone requires the data/reproduction steps before these private generated views exist. The interface uses a green, ink and cream palette configured in `.streamlit/config.toml`. If an already-running browser session keeps the OS dark theme, choose Light in the app's appearance settings or restart the app to load its project theme.
+After the model finalizer, run `python scripts/prepare_planner.py` to build the compact views needed by the new interface. A fresh clone runs with the compact `data/planner` bundle. Full model reproduction still requires the original data. Locally prepared `artifacts/planner` views take precedence when present. The interface uses a green, ink and cream palette configured in `.streamlit/config.toml`. If an already-running browser session keeps the OS dark theme, choose Light in the app's appearance settings or restart the app to load its project theme.
 
 If launch fails with a PermissionError mentioning the inherited SSLKEYLOGFILE/aswMonFltProxy device, clear that terminal's inherited debug-log destination with Remove-Item Env:SSLKEYLOGFILE -ErrorAction SilentlyContinue, then retry. Certificate verification remains enabled. The redesigned app was inspected in a live localhost browser and its stock-plan behavior checked. Page copy is limited to labels, dates, stock-plan arithmetic and brief data context; detailed methodology stays here. Earlier notes about an unverified loopback connection describe the previous environment checks.
 
@@ -45,7 +45,7 @@ If launch fails with a PermissionError mentioning the inherited SSLKEYLOGFILE/as
 
 Download [M5 Forecasting - Accuracy](https://www.kaggle.com/competitions/m5-forecasting-accuracy/data) through your own Kaggle account and review its access terms. Extract calendar.csv, sell_prices.csv and sales_train_evaluation.csv into data/raw. A validation sales file is also supported for development, but the frozen finalizer requires the evaluation file's full date range.
 
-Raw data, model bundles, generated artifacts and secrets are ignored by Git. Do not redistribute restricted competition data. The synthetic fixture is explicitly labeled and is not Walmart evidence.
+Raw competition inputs, fitted model bundles, experiment artifacts and secrets are ignored by Git. The only committed M5 display data is the compact sample described below. The separate synthetic fixture is explicitly labeled and is not Walmart evidence.
 
 ```powershell
 python -m retail_planning demo
@@ -61,6 +61,23 @@ python scripts/prepare_planner.py
 ```
 
 The finalizer writes a frozen protocol before scoring and reuses completed holdout scores on subsequent calls. The evaluation model and the later all-observed-data serving model are separate. Never retune on the final scores. Report sections are refreshed in this README; the scripts do not create standalone Markdown reports.
+
+## Public demo data and deployment
+
+**Source:** [M5 Forecasting - Accuracy](https://www.kaggle.com/competitions/m5-forecasting-accuracy/data), hosted by the University of Nicosia on Kaggle, using anonymized historical Walmart sales. This independent project is for academic study and portfolio demonstration; it is not affiliated with or endorsed by Walmart. Source data remains subject to the [competition terms](https://www.kaggle.com/competitions/m5-forecasting-accuracy/rules).
+
+The committed `data/planner` bundle contains 700 sampled product/store series: 56 days of observed sales through 22 May 2016, 28 days of saved Ridge forecasts for 23 May–19 June 2016, item identifiers and neutral display aliases, and shared stock-planning buffers derived from prior forecast errors. It contains no complete raw dataset, fitted model, credential, or actual inventory record. Forecast values are model outputs, not observed future sales. Leisure is the display name for the original HOBBIES category.
+
+The public interface reads these saved forecasts; it does not train a model or call the JSON API on each interaction. Entered stock counts are used only for the session's draft calculation and CSV export. The M5 experiments and reported evaluation results use real observations, not the synthetic development fixture.
+
+To refresh the display bundle from existing local planner artifacts without retraining or rescoring:
+
+```powershell
+$env:PYTHONPATH = "$PWD\src"
+python scripts/prepare_planner.py --export-demo-only
+```
+
+For Streamlit Community Cloud, select repository `cbm2001/walmart-planning`, branch `main`, entrypoint `app.py`, and Python `3.12` in Advanced settings. No Kaggle credential, model download, or app secret is required. Verify category switching, stock entry and CSV downloads after deployment. The local API is a separate optional component.
 
 ## Saved-model JSON API
 
@@ -99,7 +116,7 @@ The local tests cover temporal leakage, completed-week prices, scaled errors, re
 
 ## Remaining work
 
-Public repository creation/push and hosting need the chosen account and destination. The local API is intentionally a prototype. Further extensions include broader/full-data scaling, better conditional interval calibration, supplier/capacity constraints and genuine business cost inputs. They are not silently assumed complete.
+The GitHub repository is published. Deploy the prepared app, verify its public workflow, and add the live URL and screenshots to the final portfolio README. The local API is intentionally a prototype. Further extensions include broader/full-data scaling, better conditional interval calibration, supplier/capacity constraints and genuine business cost inputs. They are not silently assumed complete.
 
 The Uber project remains queued after the Walmart portfolio release.
 

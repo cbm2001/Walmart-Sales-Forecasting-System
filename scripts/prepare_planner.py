@@ -1,6 +1,7 @@
 """Build compact, employee-facing views from already evaluated model artifacts."""
 import json
 import math
+import argparse
 from pathlib import Path
 import pandas as pd
 import numpy as np
@@ -9,6 +10,49 @@ from retail_planning.planner import label_catalog
 from retail_planning.data import sales_file
 
 ROOT=Path(__file__).resolve().parents[1]
+
+
+def export_demo():
+    """Export display-only data; never refit models or rescore the holdout."""
+    source=ROOT/"artifacts/planner"
+    destination=ROOT/"data/planner"
+    columns={
+        "catalog.parquet":["id","item_id","store_id","dept_id","cat_id","state_id","display_name"],
+        "history.parquet":["id","date","units"],
+        "forecast.parquet":["id","date","prediction"],
+    }
+    frames={name:pd.read_parquet(source/name,columns=fields) for name,fields in columns.items()}
+    catalog=frames["catalog.parquet"]
+    history=frames["history.parquet"]
+    forecast=frames["forecast.parquet"]
+    metadata=json.loads((source/"metadata.json").read_text(encoding="utf-8"))
+    if catalog.id.duplicated().any() or catalog.duplicated(["store_id","cat_id","display_name"]).any():
+        raise ValueError("Demo catalog must have unique series and display labels")
+    for frame,value in [(history,"units"),(forecast,"prediction")]:
+        if set(frame.id)!=set(catalog.id) or frame.duplicated(["id","date"]).any():
+            raise ValueError("Demo series must have complete, unique date rows")
+        if not np.isfinite(frame[value]).all() or (frame[value]<0).any():
+            raise ValueError("Demo units must be finite and nonnegative")
+    if history.date.max()!=pd.Timestamp(metadata["as_of"]) or forecast.date.min()<=history.date.max():
+        raise ValueError("Demo history and forecast dates must be separate")
+    if not history.groupby("id",observed=True).size().eq(56).all() or not forecast.groupby("id",observed=True).size().eq(28).all():
+        raise ValueError("Demo needs 56 history days and 28 forecast days per series")
+    buffers=pd.read_csv(source/"buffers.csv")[["lead_days","review_days","scaled_buffer"]]
+    metadata.update({
+        "scope":"Selected items, not complete category inventory",
+        "source_name":"Walmart M5 Forecasting - Accuracy (University of Nicosia / Kaggle)",
+        "source_url":"https://www.kaggle.com/competitions/m5-forecasting-accuracy/data",
+        "source_rules_url":"https://www.kaggle.com/competitions/m5-forecasting-accuracy/rules",
+        "purpose":"Independent academic and portfolio demonstration; no Walmart affiliation",
+        "bundle_contents":"56 observed days and 28 saved forecast days for 700 sampled series; shared planning buffers",
+        "category_display_names":{"FOODS":"Food","HOUSEHOLD":"Household","HOBBIES":"Leisure"},
+    })
+    destination.mkdir(parents=True,exist_ok=True)
+    for name,frame in frames.items():
+        frame.to_parquet(destination/name,index=False)
+    buffers.to_csv(destination/"buffers.csv",index=False)
+    (destination/"metadata.json").write_text(json.dumps(metadata,indent=2),encoding="utf-8")
+    print(f"Exported {len(catalog)} series to {destination}; no model or raw input files included.")
 
 
 def main():
@@ -72,4 +116,10 @@ Run python scripts/prepare_planner.py with PYTHONPATH=src after finalization to 
 
 
 if __name__=="__main__":
-    main()
+    parser=argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--export-demo-only",action="store_true",help="Export existing planner views to data/planner without retraining")
+    args=parser.parse_args()
+    if args.export_demo_only:
+        export_demo()
+    else:
+        main()

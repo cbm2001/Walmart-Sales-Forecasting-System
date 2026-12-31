@@ -1,0 +1,20 @@
+{
+  "as_of": "2016-05-22",
+  "forecast_start": "2016-05-23",
+  "forecast_end": "2016-06-19",
+  "series": 700,
+  "scope": "Selected items, not complete category inventory",
+  "buffer_basis": "Prior completed forecast errors through the serving date; not used to re-evaluate or tune the frozen holdout",
+  "stock_basis": "On-hand and incoming stock must be entered by the user; no actual Walmart inventory is available",
+  "labels": "Neutral aliases numbered within each category using the complete original product catalog; original codes retained",
+  "category_display_names": {
+    "FOODS": "Food",
+    "HOUSEHOLD": "Household",
+    "HOBBIES": "Leisure"
+  },
+  "source_name": "Walmart M5 Forecasting - Accuracy (University of Nicosia / Kaggle)",
+  "source_url": "https://www.kaggle.com/competitions/m5-forecasting-accuracy/data",
+  "source_rules_url": "https://www.kaggle.com/competitions/m5-forecasting-accuracy/rules",
+  "purpose": "Independent academic and portfolio demonstration; no Walmart affiliation",
+  "bundle_contents": "56 observed days and 28 saved forecast days for 700 sampled series; shared planning buffers"
+}
